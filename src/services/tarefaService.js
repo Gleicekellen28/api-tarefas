@@ -2,59 +2,67 @@ const TarefaRepository = require("../repositories/tarefaRepository");
 
 class TarefaService {
 
-  static async listarTarefas() {
-    return await TarefaRepository.findAll();
-  }
-
-  static async buscarPorId(id) {
-    return await TarefaRepository.findById(id);
-  }
-
-  static async criarTarefa(titulo) {
-    if (!titulo) {
-      throw {
-        status: 400,
-        message: 'O campo "titulo" é obrigatório'
-      };
+    static async listarTarefas() {
+        return await TarefaRepository.findAll();
     }
 
-    return await TarefaRepository.create(titulo);
-  }
-
-  static async atualizarCompleto(id, data) {
-
-    if (!data.titulo) {
-      throw {
-        status: 400,
-        message: 'O campo "titulo" é obrigatório'
-      };
+    static async listarPorStatus(concluida) {
+        return await TarefaRepository.findByStatus(concluida);
     }
 
-    const tarefa = await TarefaRepository.update(id, data);
-
-    if (!tarefa) {
-      throw {
-        status: 404,
-        message: `Tarefa com ID ${id} não encontrada`
-      };
+    static async buscarPorId(id) {
+        return await TarefaRepository.findById(id);
     }
 
-    return tarefa;
-  }
+    static async criarTarefa(titulo, descricao) {
 
-  static async deletarTarefa(id) {
+        if (!titulo) {
+            throw {
+                status: 400,
+                message: 'O campo "titulo" é obrigatório'
+            };
+        }
 
-    const tarefa = await TarefaRepository.delete(id);
-
-    if (!tarefa) {
-      throw {
-        status: 404,
-        message: `Tarefa com ID ${id} não encontrada`
-      };
+        return await TarefaRepository.create(
+            titulo,
+            descricao
+        );
     }
 
-    return tarefa;
-  }
+    static async atualizarCompleto(id, data) {
+
+        if (!data.titulo) {
+            throw {
+                status: 400,
+                message: 'O campo "titulo" é obrigatório'
+            };
+        }
+
+        const tarefa = await TarefaRepository.update(id, data);
+
+        if (!tarefa) {
+            throw {
+                status: 404,
+                message: `Tarefa com ID ${id} não encontrada`
+            };
+        }
+
+        return tarefa;
+    }
+
+    static async deletarTarefa(id) {
+
+        const tarefa = await TarefaRepository.delete(id);
+
+        if (!tarefa) {
+            throw {
+                status: 404,
+                message: `Tarefa com ID ${id} não encontrada`
+            };
+        }
+
+        return tarefa;
+    }
 }
 
 module.exports = TarefaService;

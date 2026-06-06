@@ -3,61 +3,72 @@ const Tarefa = require("../models/Tarefa");
 
 class TarefaRepository {
 
-  static async findAll() {
-    const result = await pool.query(
-      "SELECT * FROM tarefas ORDER BY data_criacao DESC"
-    );
+    static async findAll() {
+        const result = await pool.query(
+            "SELECT * FROM tarefas ORDER BY data_criacao DESC"
+        );
 
-    return result.rows.map(Tarefa.fromRow);
-  }
+        return result.rows.map(Tarefa.fromRow);
+    }
 
-  static async findById(id) {
-    const result = await pool.query(
-      "SELECT * FROM tarefas WHERE id = $1",
-      [id]
-    );
+    static async findByStatus(concluida) {
+        const result = await pool.query(
+            "SELECT * FROM tarefas WHERE concluida = $1",
+            [concluida]
+        );
 
-    return result.rows[0]
-      ? Tarefa.fromRow(result.rows[0])
-      : null;
-  }
+        return result.rows.map(Tarefa.fromRow);
+    }
 
-  static async create(titulo) {
-    const result = await pool.query(
-      "INSERT INTO tarefas (titulo) VALUES ($1) RETURNING *",
-      [titulo]
-    );
+    static async findById(id) {
+        const result = await pool.query(
+            "SELECT * FROM tarefas WHERE id = $1",
+            [id]
+        );
 
-    return Tarefa.fromRow(result.rows[0]);
-  }
+        return result.rows[0]
+            ? Tarefa.fromRow(result.rows[0])
+            : null;
+    }
 
-  static async update(id, data) {
-    const { titulo, concluida } = data;
+    static async create(titulo, descricao) {
+        const result = await pool.query(
+            "INSERT INTO tarefas (titulo, descricao) VALUES ($1, $2) RETURNING *",
+            [titulo, descricao]
+        );
 
-    const result = await pool.query(
-      `UPDATE tarefas
-       SET titulo = $1,
-           concluida = $2
-       WHERE id = $3
-       RETURNING *`,
-      [titulo, concluida, id]
-    );
+        return Tarefa.fromRow(result.rows[0]);
+    }
 
-    return result.rows[0]
-      ? Tarefa.fromRow(result.rows[0])
-      : null;
-  }
+    static async update(id, data) {
 
-  static async delete(id) {
-    const result = await pool.query(
-      "DELETE FROM tarefas WHERE id = $1 RETURNING *",
-      [id]
-    );
+        const { titulo, descricao, concluida } = data;
 
-    return result.rows[0]
-      ? Tarefa.fromRow(result.rows[0])
-      : null;
-  }
+        const result = await pool.query(
+            `UPDATE tarefas
+             SET titulo = $1,
+                 descricao = $2,
+                 concluida = $3
+             WHERE id = $4
+             RETURNING *`,
+            [titulo, descricao, concluida, id]
+        );
+
+        return result.rows[0]
+            ? Tarefa.fromRow(result.rows[0])
+            : null;
+    }
+
+    static async delete(id) {
+        const result = await pool.query(
+            "DELETE FROM tarefas WHERE id = $1 RETURNING *",
+            [id]
+        );
+
+        return result.rows[0]
+            ? Tarefa.fromRow(result.rows[0])
+            : null;
+    }
 }
 
 module.exports = TarefaRepository;
